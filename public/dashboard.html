@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CartPing — Merchant Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: {
+            brand: { 50:'#ecfdf5', 100:'#d1fae5', 400:'#34d399', 500:'#10b981', 600:'#059669', 700:'#047857', 900:'#064e3b', 950:'#022c22' },
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen">
+
+  <!-- Top Bar -->
+  <header class="bg-slate-950 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2 group">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center">
+          <i data-lucide="message-square-dashed" class="w-4 h-4 text-slate-950 stroke-[2.5]"></i>
+        </div>
+        <span class="font-extrabold text-lg">Cart<span class="text-brand-400">Ping</span></span>
+      </a>
+      <div class="flex items-center gap-3">
+        <div id="conn-badge" class="flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="conn-text">Connecting...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Carts</div>
+        <div id="stat-total" class="mt-1 text-3xl font-extrabold font-mono text-slate-900">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pending</div>
+        <div id="stat-pending" class="mt-1 text-3xl font-extrabold font-mono text-amber-600">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-brand-600">Sent</div>
+        <div id="stat-sent" class="mt-1 text-3xl font-extrabold font-mono text-brand-600">0</div>
+      </div>
+      <div class="bg-brand-950 rounded-2xl p-5 border border-brand-800 shadow-lg">
+        <div class="text-xs font-semibold uppercase tracking-wider text-brand-400">Recovered Value</div>
+        <div id="stat-recovered" class="mt-1 text-3xl font-extrabold font-mono text-brand-400">$0</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Panel: QR + Settings -->
+      <div class="lg:col-span-4 space-y-5">
+
+        <!-- QR & Pairing Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-950 text-white px-5 py-3 flex items-center justify-between">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+              <i data-lucide="qr-code" class="w-4 h-4 text-brand-400"></i>
+              WhatsApp Link
+            </h3>
+            <div class="flex items-center gap-2">
+              <span id="qr-status-label" class="text-[11px] font-mono text-slate-400">initializing</span>
+              <button onclick="resetWaSession()" title="Reset / Fresh QR" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded cursor-pointer">Reset</button>
+            </div>
+          </div>
+
+          <!-- Link Mode Tabs -->
+          <div id="link-mode-tabs" class="grid grid-cols-2 border-b border-slate-200 text-xs font-bold">
+            <button onclick="switchLinkMode('qr')" id="tab-qr" class="py-2.5 text-center bg-white text-brand-700 border-b-2 border-brand-500 cursor-pointer">
+              Scan QR Code
+            </button>
+            <button onclick="switchLinkMode('phone')" id="tab-phone" class="py-2.5 text-center bg-slate-50 text-slate-500 hover:text-slate-800 cursor-pointer">
+              Use Phone Number
+            </button>
+          </div>
+
+          <div id="qr-container" class="p-6 flex flex-col items-center justify-center min-h-[280px]">
+            <div class="animate-pulse text-sm text-slate-400">Loading QR code...</div>
+          </div>
+
+          <div id="pair-container" class="hidden p-5 space-y-4">
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Enter your WhatsApp number with country code. We’ll generate an <strong>8-digit code</strong> to enter in <strong>WhatsApp → Linked Devices → Link with phone number instead</strong>.
+            </p>
+            <div>
+              <input id="pair-phone" type="tel" placeholder="+2348012345678" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none" />
+            </div>
+            <button onclick="requestPairCode()" id="pair-btn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs cursor-pointer transition-colors">
+              Get Pairing Code
+            </button>
+            <div id="pair-code-box" class="hidden rounded-xl bg-slate-950 text-brand-400 p-4 text-center font-mono text-2xl font-extrabold tracking-widest border border-slate-800">
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-950 text-white px-5 py-3">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+              <i data-lucide="settings" class="w-4 h-4 text-brand-400"></i>
+              Store Settings
+            </h3>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <label for="set-store" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Store Name</label>
+              <input id="set-store" type="text" value="My Store" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none" />
+            </div>
+            <div>
+              <label for="set-delay" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Recovery Delay (minutes)</label>
+              <input id="set-delay" type="number" value="30" min="1" max="1440" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium font-mono focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none" />
+            </div>
+            <div>
+              <label for="set-template" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Message Template</label>
+              <textarea id="set-template" rows="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono leading-relaxed focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none resize-y"></textarea>
+              <p class="text-[10px] text-slate-400 mt-1">Variables: <code class="bg-slate-100 px-1 rounded">{{name}}</code> <code class="bg-slate-100 px-1 rounded">{{item}}</code> <code class="bg-slate-100 px-1 rounded">{{amount}}</code> <code class="bg-slate-100 px-1 rounded">{{currency}}</code> <code class="bg-slate-100 px-1 rounded">{{store}}</code> <code class="bg-slate-100 px-1 rounded">{{link}}</code></p>
+            </div>
+            <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors cursor-pointer">
+              Save Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- Test Ping Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-950 text-white px-5 py-3">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+              <i data-lucide="send" class="w-4 h-4 text-brand-400"></i>
+              Send Test Message
+            </h3>
+          </div>
+          <div class="p-5 space-y-3">
+            <div>
+              <label for="test-phone" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Your Phone Number</label>
+              <input id="test-phone" type="tel" placeholder="+234 801 234 5678" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none" />
+            </div>
+            <button onclick="sendTestPing()" id="test-btn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+              <span>Send Test WhatsApp</span>
+            </button>
+            <p id="test-result" class="text-xs text-center hidden"></p>
+          </div>
+        </div>
+
+        <!-- Webhook URLs Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-950 text-white px-5 py-3">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+              <i data-lucide="webhook" class="w-4 h-4 text-brand-400"></i>
+              Your Webhook Endpoints
+            </h3>
+          </div>
+          <div class="p-5 space-y-3">
+            <p class="text-xs text-slate-500">Paste one of these URLs into your checkout platform's webhook settings:</p>
+            <div class="space-y-2" id="webhook-urls">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Live Cart Feed -->
+      <div class="lg:col-span-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-950 text-white px-5 py-3 flex items-center justify-between">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+              <i data-lucide="list" class="w-4 h-4 text-brand-400"></i>
+              Abandoned Cart Feed
+            </h3>
+            <button onclick="refreshCarts()" class="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg text-slate-300 cursor-pointer transition-colors flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              Refresh
+            </button>
+          </div>
+
+          <div id="cart-list" class="divide-y divide-slate-100 max-h-[700px] overflow-y-auto">
+            <div class="p-12 text-center text-slate-400 text-sm">
+              <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-3 text-slate-300"></i>
+              <p class="font-semibold text-slate-500">No abandoned carts yet</p>
+              <p class="mt-1">When a customer drops a checkout, it will appear here automatically.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    const BASE = window.location.origin;
+
+    // ─── Polling Intervals ───
+    let qrPollId = null;
+    let cartPollId = null;
+
+    // ─── Init ───
+    async function init() {
+      await loadSettings();
+      await refreshStatus();
+      await refreshCarts();
+      await refreshStats();
+      renderWebhookUrls();
+
+      // Poll QR / connection every 3s
+      qrPollId = setInterval(refreshStatus, 3000);
+      // Poll carts every 8s
+      cartPollId = setInterval(() => { refreshCarts(); refreshStats(); }, 8000);
+    }
+
+    // ─── Connection & QR ───
+    let lastRenderedStatus = null;
+    let lastRenderedQr = null;
+    let currentLinkMode = 'qr';
+
+    function switchLinkMode(mode) {
+      currentLinkMode = mode;
+      const qrBox = document.getElementById('qr-container');
+      const pairBox = document.getElementById('pair-container');
+      const tabQr = document.getElementById('tab-qr');
+      const tabPhone = document.getElementById('tab-phone');
+
+      if (mode === 'qr') {
+        qrBox.classList.remove('hidden');
+        pairBox.classList.add('hidden');
+        tabQr.className = 'py-2.5 text-center bg-white text-brand-700 border-b-2 border-brand-500 cursor-pointer';
+        tabPhone.className = 'py-2.5 text-center bg-slate-50 text-slate-500 hover:text-slate-800 cursor-pointer';
+      } else {
+        qrBox.classList.add('hidden');
+        pairBox.classList.remove('hidden');
+        tabPhone.className = 'py-2.5 text-center bg-white text-brand-700 border-b-2 border-brand-500 cursor-pointer';
+        tabQr.className = 'py-2.5 text-center bg-slate-50 text-slate-500 hover:text-slate-800 cursor-pointer';
+      }
+    }
+
+    async function requestPairCode() {
+      const phone = document.getElementById('pair-phone').value.trim();
+      if (!phone) return showBanner('Enter your WhatsApp number with country code', 'error');
+
+      const btn = document.getElementById('pair-btn');
+      const codeBox = document.getElementById('pair-code-box');
+      btn.textContent = 'Generating...';
+
+      try {
+        const res = await fetch(`${BASE}/api/pair-code`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone }),
+        });
+        const data = await res.json();
+        if (data.code) {
+          codeBox.textContent = data.code;
+          codeBox.classList.remove('hidden');
+          showBanner('Enter this code in WhatsApp → Linked Devices → Link with phone number', 'success');
+        } else {
+          showBanner(data.error || 'Failed to generate pairing code', 'error');
+        }
+      } catch (err) {
+        showBanner('Network error requesting pairing code', 'error');
+      }
+      btn.textContent = 'Get Pairing Code';
+    }
+
+    async function resetWaSession() {
+      lastRenderedStatus = null;
+      lastRenderedQr = null;
+      document.getElementById('qr-container').innerHTML = '<div class="animate-pulse text-sm text-slate-400">Resetting session...</div>';
+      await fetch(`${BASE}/api/reset-session`, { method: 'POST' });
+      showBanner('Session reset — generating fresh QR', 'success');
+      setTimeout(refreshStatus, 1000);
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch(`${BASE}/api/qr`);
+        const data = await res.json();
+
+        const container = document.getElementById('qr-container');
+        const badge = document.getElementById('conn-badge');
+        const qrLabel = document.getElementById('qr-status-label');
+        const tabs = document.getElementById('link-mode-tabs');
+        const pairBox = document.getElementById('pair-container');
+
+        if (data.status === 'connected') {
+          if (lastRenderedStatus === 'connected') return;
+          lastRenderedStatus = 'connected';
+          lastRenderedQr = null;
+
+          tabs.classList.add('hidden');
+          pairBox.classList.add('hidden');
+          container.classList.remove('hidden');
+
+          badge.className = 'flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-400"></span><span>+${data.phone}</span>`;
+          qrLabel.textContent = 'connected';
+          container.innerHTML = `
+            <div class="text-center space-y-3">
+              <div class="w-16 h-16 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto">
+                <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+              </div>
+              <div>
+                <p class="font-bold text-brand-700 text-sm">WhatsApp Connected</p>
+                <p class="text-xs text-slate-500 mt-0.5">Linked as +${data.phone}</p>
+              </div>
+              <p class="text-xs text-slate-400">Recovery messages will be sent from this number automatically.</p>
+            </div>
+          `;
+          lucide.createIcons();
+        } else if (data.status === 'qr_ready') {
+          tabs.classList.remove('hidden');
+          if (lastRenderedStatus === 'qr_ready' && lastRenderedQr === data.qr) return;
+          lastRenderedStatus = 'qr_ready';
+          lastRenderedQr = data.qr;
+
+          badge.className = 'flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Scan QR</span>';
+          qrLabel.textContent = 'scan to link';
+          container.innerHTML = `
+            <img src="${data.qr}" alt="QR Code" class="w-56 h-56 rounded-xl border border-slate-200 shadow-sm" />
+            <p class="text-xs text-slate-500 mt-3 text-center max-w-[240px]">Open WhatsApp → <strong>Linked Devices</strong> → <strong>Link a Device</strong> → Scan this QR</p>
+          `;
+        } else {
+          if (lastRenderedStatus === 'connecting') return;
+          lastRenderedStatus = 'connecting';
+          badge.className = 'flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-full bg-slate-500/20 text-slate-300 border border-slate-500/30';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400 animate-pulse"></span><span>Connecting...</span>';
+          qrLabel.textContent = 'initializing';
+          container.innerHTML = '<div class="animate-pulse text-sm text-slate-400">Initializing WhatsApp socket...</div>';
+        }
+      } catch (err) {
+        console.error('Status poll error:', err);
+      }
+    }
+
+    // ─── Stats ───
+    async function refreshStats() {
+      try {
+        const res = await fetch(`${BASE}/api/stats`);
+        const s = await res.json();
+
+        document.getElementById('stat-total').textContent = s.total;
+        document.getElementById('stat-pending').textContent = s.pending;
+        document.getElementById('stat-sent').textContent = s.sent;
+        document.getElementById('stat-recovered').textContent = `$${s.recoveredAmount.toLocaleString()}`;
+      } catch (err) {}
+    }
+
+    // ─── Cart Feed ───
+    async function refreshCarts() {
+      try {
+        const res = await fetch(`${BASE}/api/carts`);
+        const carts = await res.json();
+        renderCarts(carts);
+      } catch (err) {}
+    }
+
+    function renderCarts(carts) {
+      const list = document.getElementById('cart-list');
+      if (!carts.length) {
+        list.innerHTML = `
+          <div class="p-12 text-center text-slate-400 text-sm">
+            <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-3 text-slate-300"></i>
+            <p class="font-semibold text-slate-500">No abandoned carts yet</p>
+            <p class="mt-1">Send a test webhook or connect your store to see carts appear here.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      list.innerHTML = carts.map(c => {
+        const statusColors = {
+          pending: 'bg-amber-100 text-amber-800 border-amber-200',
+          sent: 'bg-brand-100 text-brand-800 border-brand-200',
+          recovered: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          cancelled_paid: 'bg-slate-100 text-slate-600 border-slate-200',
+          failed: 'bg-rose-100 text-rose-800 border-rose-200',
+        };
+        const statusClass = statusColors[c.status] || 'bg-slate-100 text-slate-700 border-slate-200';
+        const currSymbol = c.currency === 'NGN' ? '₦' : '$';
+        const ago = timeAgo(c.createdAt);
+        const canRecover = c.status === 'sent' || c.status === 'pending';
+
+        return `
+          <div class="px-5 py-4 flex items-center justify-between gap-4 hover:bg-slate-50/80 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                ${(c.customerName || '?')[0]}${(c.customerName || '?').split(' ')[1]?.[0] || ''}
+              </div>
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-slate-900 truncate">${esc(c.customerName)}</div>
+                <div class="text-xs text-slate-500 truncate">${esc(c.item)} • ${currSymbol}${Number(c.amount).toLocaleString()}</div>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5">${esc(c.customerPhone)} • ${esc(c.platform)} • ${ago}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${canRecover ? `<button onclick="markRecovered(${c.id})" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer transition-colors">Mark Recovered</button>` : ''}
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${statusClass}">${c.status === 'cancelled_paid' ? 'paid' : c.status}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    async function markRecovered(id) {
+      try {
+        const res = await fetch(`${BASE}/api/carts/${id}/recover`, { method: 'POST' });
+        if (res.ok) {
+          showBanner('Marked as recovered ✓', 'success');
+          await refreshCarts();
+          await refreshStats();
+        }
+      } catch (err) {
+        showBanner('Failed to update cart', 'error');
+      }
+    }
+
+    // ─── Settings ───
+    async function loadSettings() {
+      try {
+        const res = await fetch(`${BASE}/api/settings`);
+        const s = await res.json();
+        document.getElementById('set-store').value = s.storeName || '';
+        document.getElementById('set-delay').value = s.delayMinutes || 30;
+        document.getElementById('set-template').value = s.messageTemplate || '';
+      } catch (err) {}
+    }
+
+    async function saveSettings() {
+      const body = {
+        storeName: document.getElementById('set-store').value.trim(),
+        delayMinutes: parseInt(document.getElementById('set-delay').value, 10),
+        messageTemplate: document.getElementById('set-template').value.trim(),
+      };
+      try {
+        await fetch(`${BASE}/api/settings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        showBanner('Settings saved ✓', 'success');
+      } catch (err) {
+        showBanner('Failed to save settings', 'error');
+      }
+    }
+
+    // ─── Test Ping ───
+    async function sendTestPing() {
+      const phone = document.getElementById('test-phone').value.trim();
+      if (!phone) return showBanner('Enter a phone number first', 'error');
+
+      const btn = document.getElementById('test-btn');
+      btn.innerHTML = '<span class="animate-pulse">Sending...</span>';
+
+      try {
+        const res = await fetch(`${BASE}/api/test-ping`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone }),
+        });
+        const data = await res.json();
+
+        if (data.sent) {
+          showBanner(`Test message sent to ${phone} ✓`, 'success');
+        } else {
+          showBanner(data.error || 'Failed to send', 'error');
+        }
+      } catch (err) {
+        showBanner('Network error', 'error');
+      }
+
+      btn.innerHTML = '<i data-lucide="zap" class="w-3.5 h-3.5"></i><span>Send Test WhatsApp</span>';
+      lucide.createIcons();
+    }
+
+    // ─── Webhook URLs ───
+    function renderWebhookUrls() {
+      const platforms = [
+        { key: 'shopify', label: 'Shopify', icon: 'shopping-bag', color: 'text-brand-600' },
+        { key: 'paystack', label: 'Paystack', icon: 'credit-card', color: 'text-sky-600' },
+        { key: 'stripe', label: 'Stripe', icon: 'zap', color: 'text-indigo-600' },
+        { key: 'woo', label: 'WooCommerce', icon: 'layers', color: 'text-purple-600' },
+      ];
+      const token = 'live_' + Math.random().toString(36).substring(2, 10);
+      const container = document.getElementById('webhook-urls');
+
+      container.innerHTML = platforms.map(p => `
+        <div class="flex items-center gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+          <i data-lucide="${p.icon}" class="w-4 h-4 ${p.color} shrink-0"></i>
+          <input type="text" readonly value="${BASE}/webhook/${p.key}/${token}" class="flex-1 bg-transparent text-[10px] font-mono text-slate-700 outline-none truncate" />
+          <button onclick="copyUrl(this)" class="text-[10px] font-bold text-brand-600 hover:text-brand-500 cursor-pointer shrink-0">Copy</button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function copyUrl(btn) {
+      const input = btn.previousElementSibling;
+      navigator.clipboard?.writeText(input.value).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 1500);
+      });
+    }
+
+    // ─── Helpers ───
+    function esc(str) {
+      const d = document.createElement('div');
+      d.textContent = str || '';
+      return d.innerHTML;
+    }
+
+    function timeAgo(dateStr) {
+      const diff = Date.now() - new Date(dateStr + 'Z').getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    }
+
+    function showBanner(msg, type) {
+      const el = document.createElement('div');
+      const color = type === 'success' ? 'bg-brand-50 text-brand-800 border-brand-200' : 'bg-rose-50 text-rose-800 border-rose-200';
+      el.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-xl text-xs font-bold border shadow-lg ${color} transition-all`;
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    // ─── Boot ───
+    init();
+  </script>
+</body>
+</html>

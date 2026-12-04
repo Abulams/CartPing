@@ -1,0 +1,7 @@
+node_modules
+data
+.git
+.vercel
+.env
+*.log
+cartping_automated_whatsapp_checkout_recovery_landing_page.html
