@@ -54,9 +54,21 @@ function initDB() {
       value TEXT
     );
 
+    CREATE TABLE IF NOT EXISTS leads (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      store TEXT NOT NULL,
+      whatsapp TEXT NOT NULL,
+      email TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      webhookUrl TEXT,
+      source TEXT DEFAULT 'landing',
+      createdAt TEXT DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_carts_status ON carts(status);
     CREATE INDEX IF NOT EXISTS idx_carts_phone ON carts(customerPhone);
     CREATE INDEX IF NOT EXISTS idx_carts_created ON carts(createdAt);
+    CREATE INDEX IF NOT EXISTS idx_leads_created ON leads(createdAt);
   `);
 
   // Seed default settings if not present
@@ -113,6 +125,21 @@ function updateCartStatus(id, status, note = '') {
 function getAllCarts(limit = 100) {
   const conn = getDB();
   return conn.prepare('SELECT * FROM carts ORDER BY createdAt DESC LIMIT ?').all(limit);
+}
+
+function addLead(data) {
+  const conn = getDB();
+  const stmt = conn.prepare(`
+    INSERT INTO leads (store, whatsapp, email, platform, webhookUrl, source)
+    VALUES (@store, @whatsapp, @email, @platform, @webhookUrl, @source)
+  `);
+  const result = stmt.run(data);
+  return { id: result.lastInsertRowid, ...data };
+}
+
+function getAllLeads(limit = 100) {
+  const conn = getDB();
+  return conn.prepare('SELECT * FROM leads ORDER BY createdAt DESC LIMIT ?').all(limit);
 }
 
 function getSettings() {
@@ -173,6 +200,8 @@ module.exports = {
   findActiveCartByOrderOrPhone,
   updateCartStatus,
   getAllCarts,
+  addLead,
+  getAllLeads,
   getSettings,
   updateSettings,
   getStats,

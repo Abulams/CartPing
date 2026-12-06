@@ -837,7 +837,7 @@
           </div>
         </div>
 
-        <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-extrabold text-sm shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
+        <button id="onboarding-submit-btn" type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-extrabold text-sm shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
           <span>Generate My Webhook & QR Link</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
@@ -876,16 +876,16 @@
             <i data-lucide="qr-code" class="w-4 h-4 text-brand-600"></i>
             <span>Next Step: Link Your WhatsApp</span>
           </div>
-          <p>Scan the QR code in your Merchant Dashboard using WhatsApp (<strong id="success-whatsapp"></strong> → Linked Devices) to activate autopilot.</p>
+          <p id="success-next-text">We’ve registered your store and will send your 60-second QR pairing link to <strong id="success-whatsapp"></strong> shortly.</p>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <a href="/dashboard" class="flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm text-center transition-colors flex items-center justify-center gap-1.5">
+          <a id="success-dashboard-link" href="/dashboard" class="hidden flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm text-center transition-colors items-center justify-center gap-1.5">
             <span>Open Dashboard & Scan QR</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </a>
-          <button type="button" onclick="closeOnboardingModal()" class="py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors cursor-pointer">
-            Close
+          <button type="button" onclick="closeOnboardingModal()" class="flex-1 py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors cursor-pointer">
+            Done
           </button>
         </div>
       </div>
@@ -1269,37 +1269,61 @@
       document.getElementById(`plat-${platform}`).className = 'plat-btn py-2.5 px-2 rounded-xl border-2 border-brand-500 bg-brand-50 text-brand-900 font-bold text-xs flex flex-col items-center gap-1 cursor-pointer';
     }
 
-    function handleOnboardingSubmit(e) {
+    const CARTPING_API = (window.location.hostname.includes('vercel.app') || window.location.protocol === 'file:')
+      ? 'https://cartping-api-production.up.railway.app'
+      : window.location.origin;
+
+    async function handleOnboardingSubmit(e) {
       e.preventDefault();
       const store = document.getElementById('lead-store').value.trim();
       const whatsapp = document.getElementById('lead-whatsapp').value.trim();
       const email = document.getElementById('lead-email').value.trim();
+      const submitBtn = document.getElementById('onboarding-submit-btn');
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Creating your bridge...</span>';
 
       const token = Math.random().toString(36).substring(2, 10);
       const config = platformConfigs[selectedPlatform];
-      const baseOrigin = window.location.origin.startsWith('http') ? window.location.origin : 'https://api.cartping.io';
-      const webhookUrl = `${baseOrigin}/webhook/${config.prefix}/live_${token}`;
+      let webhookUrl = `${CARTPING_API}/webhook/${config.prefix}/live_${token}`;
 
-      // Persist lead locally & sync store name to backend if available
+      try {
+        const res = await fetch(`${CARTPING_API}/api/leads`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ store, whatsapp, email, platform: selectedPlatform, source: window.location.hostname || 'local' })
+        });
+        const data = await res.json();
+        if (data.webhookUrl) webhookUrl = data.webhookUrl;
+      } catch (_) {}
+
       const leads = JSON.parse(localStorage.getItem('cartping_leads') || '[]');
       leads.push({ store, whatsapp, email, platform: selectedPlatform, webhookUrl, createdAt: new Date().toISOString() });
       localStorage.setItem('cartping_leads', JSON.stringify(leads));
-
-      fetch('/api/settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ storeName: store })
-      }).catch(() => {});
 
       document.getElementById('success-store-name').textContent = store;
       document.getElementById('success-whatsapp').textContent = whatsapp;
       document.getElementById('generated-webhook-url').value = webhookUrl;
       document.getElementById('platform-instruction').innerHTML = config.help;
 
+      const isSelfHosted = !window.location.hostname.includes('vercel.app') && window.location.protocol !== 'file:';
+      const dashLink = document.getElementById('success-dashboard-link');
+      if (isSelfHosted) {
+        dashLink.classList.remove('hidden');
+        dashLink.classList.add('flex');
+      } else {
+        dashLink.classList.add('hidden');
+        dashLink.classList.remove('flex');
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<span>Generate My Webhook & QR Link</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+      lucide.createIcons();
+
       document.getElementById('onboarding-form').classList.add('hidden');
       document.getElementById('onboarding-success').classList.remove('hidden');
 
-      showToast('Account Created!', `Webhook generated for ${store}.`);
+      showToast('Bridge Reserved!', `We received your request for ${store}.`);
     }
 
     function copyWebhookUrl() {

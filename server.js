@@ -22,7 +22,7 @@ const Database = require('better-sqlite3');
 const QRCode = require('qrcode');
 const pino = require('pino');
 const { startWhatsApp, getConnectionState, sendRecoveryMessage, requestPairingCode, resetSession } = require('./whatsapp');
-const { initDB, addCart, getCart, findActiveCartByOrderOrPhone, updateCartStatus, getAllCarts, getSettings, updateSettings, getStats } = require('./db');
+const { initDB, addCart, getCart, findActiveCartByOrderOrPhone, updateCartStatus, getAllCarts, addLead, getAllLeads, getSettings, updateSettings, getStats } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -44,6 +44,54 @@ function requireDashboardAuth(req, res, next) {
   res.setHeader('WWW-Authenticate', 'Basic realm="CartPing Dashboard"');
   return res.status(401).send('Authentication required');
 }
+
+// ─── Public Lead Capture (CORS-enabled for Vercel landing page) ───
+function setLeadCors(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+}
+
+app.options('/api/leads', (req, res) => {
+  setLeadCors(res);
+  res.sendStatus(204);
+});
+
+app.post('/api/leads', async (req, res) => {
+  setLeadCors(res);
+  const { store, whatsapp, email, platform, source } = req.body || {};
+  if (!store || !whatsapp || !email || !platform) {
+    return res.status(400).json({ error: 'store, whatsapp, email, and platform are required' });
+  }
+
+  const prefix = platform === 'woocommerce' ? 'woo' : platform;
+  const token = Math.random().toString(36).substring(2, 10);
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const webhookUrl = `${proto}://${req.get('host')}/webhook/${prefix}/live_${token}`;
+
+  const lead = addLead({
+    store: String(store).trim(),
+    whatsapp: normalizePhone(String(whatsapp).trim()),
+    email: String(email).trim(),
+    platform: String(platform).trim(),
+    webhookUrl,
+    source: source ? String(source) : 'landing',
+  });
+
+  logger.info({ leadId: lead.id, store: lead.store, platform: lead.platform }, 'New lead captured');
+
+  // Notify merchant WhatsApp (if connected) without blocking the HTTP response
+  const state = getConnectionState();
+  const alertTarget = process.env.ALERT_PHONE || state.phone;
+  if (state.connected && alertTarget) {
+    const alertMsg = `🔔 *New CartPing Sign-up!*\n\n*Store:* ${lead.store}\n*Platform:* ${lead.platform}\n*WhatsApp:* ${lead.whatsapp}\n*Email:* ${lead.email}`;
+    sendRecoveryMessage(alertTarget, alertMsg).catch((err) => {
+      logger.warn({ err }, 'Failed to send lead WhatsApp alert');
+    });
+  }
+
+  res.status(201).json({ saved: true, id: lead.id, webhookUrl });
+});
 
 app.use('/api', requireDashboardAuth);
 app.get('/dashboard.html', requireDashboardAuth);
@@ -187,6 +235,11 @@ app.post('/api/reset-session', async (req, res) => {
 app.get('/api/carts', (req, res) => {
   const carts = getAllCarts();
   res.json(carts);
+});
+
+// ─── API: Leads List ───
+app.get('/api/leads', (req, res) => {
+  res.json(getAllLeads());
 });
 
 // ─── API: Mark Cart Recovered ───

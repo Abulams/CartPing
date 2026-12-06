@@ -177,8 +177,8 @@
         </div>
       </div>
 
-      <!-- Right Panel: Live Cart Feed -->
-      <div class="lg:col-span-8">
+      <!-- Right Panel: Live Cart Feed & Captured Leads -->
+      <div class="lg:col-span-8 space-y-6">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="bg-slate-950 text-white px-5 py-3 flex items-center justify-between">
             <h3 class="font-bold text-sm flex items-center gap-2">
@@ -191,11 +191,30 @@
             </button>
           </div>
 
-          <div id="cart-list" class="divide-y divide-slate-100 max-h-[700px] overflow-y-auto">
+          <div id="cart-list" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto">
             <div class="p-12 text-center text-slate-400 text-sm">
               <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-3 text-slate-300"></i>
               <p class="font-semibold text-slate-500">No abandoned carts yet</p>
               <p class="mt-1">When a customer drops a checkout, it will appear here automatically.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Captured Merchant Leads -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-950 text-white px-5 py-3 flex items-center justify-between">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-brand-400"></i>
+              Merchant Sign-ups (Leads)
+            </h3>
+            <button onclick="refreshLeads()" class="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg text-slate-300 cursor-pointer transition-colors flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              Refresh
+            </button>
+          </div>
+          <div id="lead-list" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
+            <div class="p-8 text-center text-slate-400 text-xs">
+              No store sign-ups yet. Leads from your Vercel landing page appear here automatically.
             </div>
           </div>
         </div>
@@ -218,13 +237,14 @@
       await loadSettings();
       await refreshStatus();
       await refreshCarts();
+      await refreshLeads();
       await refreshStats();
       renderWebhookUrls();
 
       // Poll QR / connection every 3s
       qrPollId = setInterval(refreshStatus, 3000);
-      // Poll carts every 8s
-      cartPollId = setInterval(() => { refreshCarts(); refreshStats(); }, 8000);
+      // Poll carts & leads every 8s
+      cartPollId = setInterval(() => { refreshCarts(); refreshLeads(); refreshStats(); }, 8000);
     }
 
     // ─── Connection & QR ───
@@ -520,6 +540,35 @@
         btn.textContent = 'Copied!';
         setTimeout(() => btn.textContent = 'Copy', 1500);
       });
+    }
+
+    // ─── Leads Feed ───
+    async function refreshLeads() {
+      try {
+        const res = await fetch(`${BASE}/api/leads`);
+        const leads = await res.json();
+        const list = document.getElementById('lead-list');
+        if (!leads.length) {
+          list.innerHTML = `<div class="p-8 text-center text-slate-400 text-xs">No store sign-ups yet. Leads from your Vercel landing page appear here automatically.</div>`;
+          return;
+        }
+        list.innerHTML = leads.map(l => {
+          const digits = (l.whatsapp || '').replace(/[^0-9]/g, '');
+          const waHref = `https://wa.me/${digits}?text=${encodeURIComponent(`Hey! Saw ${l.store} signed up on CartPing — ready to help you get your WhatsApp recovery live in 60 seconds.`)}`;
+          return `
+            <div class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/80 transition-colors">
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-slate-900 truncate">${esc(l.store)} <span class="text-[10px] font-mono uppercase bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded ml-1">${esc(l.platform)}</span></div>
+                <div class="text-xs text-slate-500 truncate">${esc(l.email)} • ${esc(l.whatsapp)}</div>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5">${timeAgo(l.createdAt)}</div>
+              </div>
+              <a href="${waHref}" target="_blank" rel="noopener" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white shrink-0 transition-colors">
+                Chat on WhatsApp →
+              </a>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {}
     }
 
     // ─── Helpers ───
