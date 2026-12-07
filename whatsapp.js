@@ -259,14 +259,45 @@ async function resetSession() {
 
 /**
  * Send a text message via the linked WhatsApp number.
+ * Resolves the recipient's LID/JID via onWhatsApp() to avoid 400 bad-request
+ * errors on LID-migrated WhatsApp accounts (including self-chat).
  */
 async function sendRecoveryMessage(phone, text) {
   if (!connectionState.connected || !connectionState.sock) {
     throw new Error('WhatsApp not connected');
   }
+  const sock = connectionState.sock;
   const digits = phone.replace(/[^0-9]/g, '');
   if (!digits) throw new Error(`Invalid phone number: ${phone}`);
-  await connectionState.sock.sendMessage(`${digits}@s.whatsapp.net`, { text });
+
+  let targetJid = `${digits}@s.whatsapp.net`;
+  let fallbackJid = null;
+
+  try {
+    const [lookup] = await sock.onWhatsApp(digits);
+    if (lookup && lookup.exists === false) {
+      throw new Error(`Number ${phone} is not on WhatsApp`);
+    }
+    if (lookup?.lid) {
+      targetJid = lookup.lid;
+      fallbackJid = lookup.jid || `${digits}@s.whatsapp.net`;
+    } else if (lookup?.jid) {
+      targetJid = lookup.jid;
+    }
+  } catch (lookupErr) {
+    if (lookupErr.message?.includes('not on WhatsApp')) throw lookupErr;
+    // If onWhatsApp lookup fails transiently, fall back to standard JID
+  }
+
+  try {
+    await sock.sendMessage(targetJid, { text });
+  } catch (sendErr) {
+    if (fallbackJid && fallbackJid !== targetJid) {
+      await sock.sendMessage(fallbackJid, { text });
+    } else {
+      throw sendErr;
+    }
+  }
 }
 
 module.exports = {

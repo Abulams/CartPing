@@ -504,7 +504,7 @@
         if (data.sent) {
           showBanner(`Test message sent to ${phone} ✓`, 'success');
         } else {
-          showBanner(data.error || 'Failed to send', 'error');
+          showBanner(data.details ? `${data.error}: ${data.details}` : (data.error || 'Failed to send'), 'error');
         }
       } catch (err) {
         showBanner('Network error', 'error');
