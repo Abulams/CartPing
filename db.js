@@ -65,6 +65,11 @@ function initDB() {
       createdAt TEXT DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS opt_outs (
+      phone TEXT PRIMARY KEY,
+      createdAt TEXT DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_carts_status ON carts(status);
     CREATE INDEX IF NOT EXISTS idx_carts_phone ON carts(customerPhone);
     CREATE INDEX IF NOT EXISTS idx_carts_created ON carts(createdAt);
@@ -142,6 +147,16 @@ function getAllLeads(limit = 100) {
   return conn.prepare('SELECT * FROM leads ORDER BY createdAt DESC LIMIT ?').all(limit);
 }
 
+function addOptOut(phone) {
+  const conn = getDB();
+  conn.prepare('INSERT OR IGNORE INTO opt_outs (phone) VALUES (?)').run(phone);
+}
+
+function isOptedOut(phone) {
+  const conn = getDB();
+  return !!conn.prepare('SELECT 1 FROM opt_outs WHERE phone = ?').get(phone);
+}
+
 function getSettings() {
   const conn = getDB();
   const rows = conn.prepare('SELECT key, value FROM settings').all();
@@ -202,6 +217,8 @@ module.exports = {
   getAllCarts,
   addLead,
   getAllLeads,
+  addOptOut,
+  isOptedOut,
   getSettings,
   updateSettings,
   getStats,

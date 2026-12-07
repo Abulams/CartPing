@@ -36,6 +36,11 @@ const connectionState = {
 let cachedLatestVersion = null;
 let reconnectTimer = null;
 let retryCount = 0;
+let optOutHandler = null;
+
+function setOptOutHandler(fn) {
+  optOutHandler = fn;
+}
 
 function getConnectionState() {
   return {
@@ -156,6 +161,37 @@ async function startWhatsApp() {
         }
       }
     });
+
+    // Listen for incoming STOP / opt-out replies
+    sock.ev.on('messages.upsert', async ({ messages, type }) => {
+      if (type !== 'notify' || !Array.isArray(messages)) return;
+      for (const msg of messages) {
+        try {
+          if (!msg.message || msg.key?.fromMe) continue;
+          const jid = msg.key?.remoteJidAlt || msg.key?.remoteJid || '';
+          if (!jid.endsWith('@s.whatsapp.net')) continue;
+
+          const rawText =
+            msg.message.conversation ||
+            msg.message.extendedTextMessage?.text ||
+            '';
+          const normalized = rawText.trim().toUpperCase();
+          if (!['STOP', 'UNSUBSCRIBE', 'OPT OUT', 'OPTOUT'].includes(normalized)) continue;
+
+          const digits = jid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
+          if (!digits) continue;
+
+          const phone = `+${digits}`;
+          if (typeof optOutHandler === 'function') {
+            optOutHandler(phone);
+          }
+          console.log(`  🛑 Opt-out received from ${phone}`);
+          await sock.sendMessage(jid, {
+            text: "You've been opted out and won't receive further automated checkout reminders.",
+          });
+        } catch (_) {}
+      }
+    });
   } catch (err) {
     connectionState.isConnecting = false;
     connectionState.lastError = err.message;
@@ -239,4 +275,5 @@ module.exports = {
   sendRecoveryMessage,
   requestPairingCode,
   resetSession,
+  setOptOutHandler,
 };

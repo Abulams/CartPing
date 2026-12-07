@@ -21,8 +21,8 @@ const path = require('path');
 const Database = require('better-sqlite3');
 const QRCode = require('qrcode');
 const pino = require('pino');
-const { startWhatsApp, getConnectionState, sendRecoveryMessage, requestPairingCode, resetSession } = require('./whatsapp');
-const { initDB, addCart, getCart, findActiveCartByOrderOrPhone, updateCartStatus, getAllCarts, addLead, getAllLeads, getSettings, updateSettings, getStats } = require('./db');
+const { startWhatsApp, getConnectionState, sendRecoveryMessage, requestPairingCode, resetSession, setOptOutHandler } = require('./whatsapp');
+const { initDB, addCart, getCart, findActiveCartByOrderOrPhone, updateCartStatus, getAllCarts, addLead, getAllLeads, addOptOut, isOptedOut, getSettings, updateSettings, getStats } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -159,19 +159,27 @@ app.post('/webhook/:platform/:token', (req, res) => {
     return res.status(400).json({ error: 'Missing customer phone or name' });
   }
 
+  const normalizedPhone = normalizePhone(parsed.phone);
+
   // Store in queue
   const cart = addCart({
     platform,
     token,
     orderId: parsed.orderId || `ORD-${Date.now()}`,
     customerName: parsed.customerName,
-    customerPhone: normalizePhone(parsed.phone),
+    customerPhone: normalizedPhone,
     item: parsed.item || 'Unknown Item',
     amount: parsed.amount || 0,
     currency: parsed.currency || 'USD',
     checkoutUrl: parsed.checkoutUrl || '',
     rawPayload: JSON.stringify(body),
   });
+
+  if (isOptedOut(normalizedPhone)) {
+    updateCartStatus(cart.id, 'opted_out', 'Buyer previously opted out (STOP)');
+    logger.info({ cartId: cart.id, phone: normalizedPhone }, 'Skipped recovery (buyer opted out)');
+    return res.status(200).json({ received: true, cartId: cart.id, action: 'skipped_opted_out' });
+  }
 
   logger.info({ cartId: cart.id, orderId: cart.orderId }, 'Cart queued for recovery');
 
@@ -439,6 +447,12 @@ async function attemptRecovery(cart) {
     return;
   }
 
+  if (isOptedOut(current.customerPhone)) {
+    updateCartStatus(cart.id, 'opted_out', 'Buyer opted out (STOP)');
+    logger.info({ cartId: cart.id, phone: current.customerPhone }, 'Skipped recovery (buyer opted out)');
+    return;
+  }
+
   const state = getConnectionState();
   if (!state.connected) {
     logger.warn({ cartId: cart.id }, 'WhatsApp not connected, marking as failed');
@@ -507,6 +521,12 @@ app.listen(PORT, async () => {
   console.log(`\n  🟢 CartPing running at http://localhost:${PORT}`);
   console.log(`  📱 Dashboard:  http://localhost:${PORT}/dashboard`);
   console.log(`  🌐 Landing:    http://localhost:${PORT}\n`);
+
+  // Register STOP opt-out listener
+  setOptOutHandler((phone) => {
+    addOptOut(phone);
+    logger.info({ phone }, 'Recorded buyer opt-out');
+  });
 
   // Start WhatsApp connection
   await startWhatsApp();
