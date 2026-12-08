@@ -294,7 +294,7 @@ app.post('/api/test-ping', async (req, res) => {
   }
 
   const settings = getSettings();
-  const testMessage = `Hey! 👋 This is a test from *${settings.storeName || 'CartPing'}*.\n\nIf you're seeing this, your WhatsApp recovery automation is working perfectly! ✅\n\n_Automated via CartPing.io_`;
+  const testMessage = `Hey! 👋 This is a test from *${settings.storeName || 'CartPing'}*.\n\nIf you're seeing this, your WhatsApp recovery automation is working perfectly! ✅\n\n_Automated via https://cartping.primeedge.app_`;
 
   try {
     await sendRecoveryMessage(normalizePhone(phone), testMessage);
@@ -476,7 +476,7 @@ async function attemptRecovery(cart) {
 function buildRecoveryMessage(cart, settings) {
   const storeName = settings.storeName || 'Our Store';
   const template = settings.messageTemplate || 
-    `Hey {{name}}! 👋 Noticed your order for the *{{item}} ({{currency}} {{amount}})* at *{{store}}* didn't go through.\n\nWe've held your item — tap here to finish in 10 seconds:\n{{link}}\n\nOr just reply here if you need help with payment or delivery!\n\n_Reply STOP to opt out • Automated via CartPing.io_`;
+    `Hey {{name}}! 👋 Noticed your order for the *{{item}} ({{currency}} {{amount}})* at *{{store}}* didn't go through.\n\nWe've held your item — tap here to finish in 10 seconds:\n{{link}}\n\nOr just reply here if you need help with payment or delivery!\n\n_Reply STOP to opt out • Automated via https://cartping.primeedge.app_`;
 
   const checkoutLink = cart.checkoutUrl || `https://${storeName.toLowerCase().replace(/[^a-z0-9]/g, '')}.myshopify.com/checkouts/recover`;
 

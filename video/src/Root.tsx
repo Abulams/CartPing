@@ -10,7 +10,7 @@ export const RemotionRoot: React.FC = () => {
     priceFormatted: '₦35,000',
     platform: 'Paystack',
     isPersonalized: false,
-    ctaUrl: 'cartping-kappa.vercel.app',
+    ctaUrl: 'cartping.primeedge.app',
   };
 
   return (

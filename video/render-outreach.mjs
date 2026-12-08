@@ -21,7 +21,7 @@ for (const p of prospects) {
     priceFormatted: p.priceFormatted,
     platform: p.platform,
     isPersonalized: true,
-    ctaUrl: 'cartping-kappa.vercel.app',
+    ctaUrl: 'cartping.primeedge.app',
   });
 
   // Write temporary props file to avoid shell-quoting issues on Windows
