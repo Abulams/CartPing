@@ -1,0 +1,74 @@
+[
+  {
+    "storeName": "Arami Essentials",
+    "url": "https://aramiessentials.com",
+    "instagram": "@aramiessentials",
+    "platform": "WooCommerce",
+    "productName": "Glow Oil & Body Scrub Set",
+    "priceFormatted": "₦28,000",
+    "buyerName": "Ada"
+  },
+  {
+    "storeName": "Severe Nature",
+    "url": "https://severenature.com",
+    "instagram": "@severenature",
+    "platform": "Shopify",
+    "productName": "White Roadster Cargo Pant",
+    "priceFormatted": "₦120,000",
+    "buyerName": "Tunde"
+  },
+  {
+    "storeName": "Nuban Beauty",
+    "url": "https://nubanbeauty.com",
+    "instagram": "@nubanbeauty",
+    "platform": "Shopify",
+    "productName": "Éclat Veil Matte Fixing Spray",
+    "priceFormatted": "₦15,000",
+    "buyerName": "Zainab"
+  },
+  {
+    "storeName": "WafflesnCream",
+    "url": "https://wafflesncream.com",
+    "instagram": "@wafflesncream",
+    "platform": "Shopify",
+    "productName": "Ojuju Calabar Iyoyo Tee",
+    "priceFormatted": "₦75,000",
+    "buyerName": "Kemi"
+  },
+  {
+    "storeName": "Dang Lifestyle",
+    "url": "https://danglifestyle.co",
+    "instagram": "@danglifestyle_",
+    "platform": "Shopify",
+    "productName": "Monoi Body Glow Set",
+    "priceFormatted": "₦32,000",
+    "buyerName": "Chidi"
+  },
+  {
+    "storeName": "Ashluxe",
+    "url": "https://ash-luxe.com",
+    "instagram": "@ashluxe",
+    "platform": "Shopify",
+    "productName": "Ashluxe Signature Tee",
+    "priceFormatted": "₦95,000",
+    "buyerName": "Dami"
+  },
+  {
+    "storeName": "Renova Store",
+    "url": "https://shoprenova.com.ng",
+    "instagram": "Check site",
+    "platform": "Paystack",
+    "productName": "Skincare Bundle",
+    "priceFormatted": "₦22,000",
+    "buyerName": "Seyi"
+  },
+  {
+    "storeName": "M-Praise Essentials",
+    "url": "https://mpraiseessential.com",
+    "instagram": "Check site",
+    "platform": "Paystack",
+    "productName": "Haircare & Wig Tool Kit",
+    "priceFormatted": "₦18,500",
+    "buyerName": "Blessing"
+  }
+]
