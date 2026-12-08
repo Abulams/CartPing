@@ -1,74 +1,102 @@
 [
   {
-    "storeName": "Arami Essentials",
-    "url": "https://aramiessentials.com",
-    "instagram": "@aramiessentials",
-    "platform": "WooCommerce",
-    "productName": "Glow Oil & Body Scrub Set",
-    "priceFormatted": "₦28,000",
-    "buyerName": "Ada"
-  },
-  {
-    "storeName": "Severe Nature",
-    "url": "https://severenature.com",
-    "instagram": "@severenature",
+    "region": "Europe (Germany)",
+    "storeName": "InnoNature",
+    "url": "https://innonature.eu",
+    "instagram": "Check site / Meta Ad Library",
     "platform": "Shopify",
-    "productName": "White Roadster Cargo Pant",
-    "priceFormatted": "₦120,000",
-    "buyerName": "Tunde"
+    "productName": "Haut-Haare-Nägel Kapseln",
+    "priceFormatted": "€24.90",
+    "buyerName": "Lukas"
   },
   {
-    "storeName": "Nuban Beauty",
-    "url": "https://nubanbeauty.com",
-    "instagram": "@nubanbeauty",
+    "region": "Europe (Germany)",
+    "storeName": "Gezeiten",
+    "url": "https://gezeiten.com",
+    "instagram": "@gezeiten",
     "platform": "Shopify",
-    "productName": "Éclat Veil Matte Fixing Spray",
-    "priceFormatted": "₦15,000",
-    "buyerName": "Zainab"
+    "productName": "Longevity Discovery Duo",
+    "priceFormatted": "€430.00",
+    "buyerName": "Hannah"
   },
   {
-    "storeName": "WafflesnCream",
-    "url": "https://wafflesncream.com",
-    "instagram": "@wafflesncream",
+    "region": "Europe (Germany)",
+    "storeName": "Dr. Vivien Karl",
+    "url": "https://drvivienkarl.com",
+    "instagram": "@drvivienkarl",
     "platform": "Shopify",
-    "productName": "Ojuju Calabar Iyoyo Tee",
-    "priceFormatted": "₦75,000",
-    "buyerName": "Kemi"
+    "productName": "Intimcreme 01",
+    "priceFormatted": "€34.00",
+    "buyerName": "Sophie"
   },
   {
-    "storeName": "Dang Lifestyle",
-    "url": "https://danglifestyle.co",
-    "instagram": "@danglifestyle_",
+    "region": "Europe (Italy)",
+    "storeName": "SkinLabo",
+    "url": "https://skinlabo.com",
+    "instagram": "Check site / Meta Ad Library",
     "platform": "Shopify",
-    "productName": "Monoi Body Glow Set",
-    "priceFormatted": "₦32,000",
-    "buyerName": "Chidi"
+    "productName": "Hyaluronic Acid Serum",
+    "priceFormatted": "€18.00",
+    "buyerName": "Giulia"
   },
   {
-    "storeName": "Ashluxe",
-    "url": "https://ash-luxe.com",
-    "instagram": "@ashluxe",
+    "region": "Europe (Spain)",
+    "storeName": "Nude Project",
+    "url": "https://nude-project.com",
+    "instagram": "@nudeproject",
     "platform": "Shopify",
-    "productName": "Ashluxe Signature Tee",
-    "priceFormatted": "₦95,000",
-    "buyerName": "Dami"
+    "productName": "Classic Logo Hoodie",
+    "priceFormatted": "€89.00",
+    "buyerName": "Mateo"
   },
   {
-    "storeName": "Renova Store",
-    "url": "https://shoprenova.com.ng",
-    "instagram": "Check site",
-    "platform": "Paystack",
-    "productName": "Skincare Bundle",
-    "priceFormatted": "₦22,000",
-    "buyerName": "Seyi"
+    "region": "Europe (UK)",
+    "storeName": "Wild Cosmetics",
+    "url": "https://www.wearewild.com",
+    "instagram": "@wildrefill",
+    "platform": "Shopify",
+    "productName": "Refillable Deodorant Starter Pack",
+    "priceFormatted": "£14.00",
+    "buyerName": "Oliver"
   },
   {
-    "storeName": "M-Praise Essentials",
-    "url": "https://mpraiseessential.com",
-    "instagram": "Check site",
-    "platform": "Paystack",
-    "productName": "Haircare & Wig Tool Kit",
-    "priceFormatted": "₦18,500",
-    "buyerName": "Blessing"
+    "region": "Asia (Singapore)",
+    "storeName": "Sigi Skin",
+    "url": "https://sigiskin.com",
+    "instagram": "@sigiskin",
+    "platform": "Shopify",
+    "productName": "Morning Glow Sunscreen SPF50",
+    "priceFormatted": "S$62.00",
+    "buyerName": "Rachel"
+  },
+  {
+    "region": "Asia (India)",
+    "storeName": "Snitch",
+    "url": "https://www.snitch.co.in",
+    "instagram": "@snitch.co.in",
+    "platform": "Shopify",
+    "productName": "Classic Casual Overshirt",
+    "priceFormatted": "₹1,299",
+    "buyerName": "Aarav"
+  },
+  {
+    "region": "Asia (India)",
+    "storeName": "Comet Sneakers",
+    "url": "https://www.wearcomet.com",
+    "instagram": "@thecometuniverse",
+    "platform": "Shopify",
+    "productName": "X Lows Sneakers",
+    "priceFormatted": "₹4,299",
+    "buyerName": "Rohan"
+  },
+  {
+    "region": "Asia (India)",
+    "storeName": "Minimalist",
+    "url": "https://beminimalist.co",
+    "instagram": "@beminimalist__",
+    "platform": "Shopify",
+    "productName": "Niacinamide + NMF 6.5% Body Lotion",
+    "priceFormatted": "₹379",
+    "buyerName": "Priya"
   }
 ]
