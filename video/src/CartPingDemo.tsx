@@ -1,8 +1,10 @@
 import React from 'react';
 import {
   AbsoluteFill,
+  Audio,
   interpolate,
   spring,
+  staticFile,
   useCurrentFrame,
   useVideoConfig,
   Sequence,
@@ -126,6 +128,9 @@ export const CartPingDemo: React.FC<CartPingDemoProps> = ({
 
       {/* SCENE 1: 0s - 10s (Frames 0 - 300) — THE PAIN HOOK */}
       <Sequence from={0} durationInFrames={300}>
+        <Sequence from={6}>
+          <Audio src={staticFile('audio/vo-scene1.mp3')} volume={1} />
+        </Sequence>
         <SceneHook
           fps={fps}
           isWide={isWide}
@@ -136,6 +141,9 @@ export const CartPingDemo: React.FC<CartPingDemoProps> = ({
 
       {/* SCENE 2: 10s - 30s (Frames 300 - 900) — LIVE WHATSAPP PROOF */}
       <Sequence from={300} durationInFrames={600}>
+        <Sequence from={15}>
+          <Audio src={staticFile('audio/vo-scene2.mp3')} volume={1} />
+        </Sequence>
         <SceneProof
           fps={fps}
           isWide={isWide}
@@ -150,6 +158,9 @@ export const CartPingDemo: React.FC<CartPingDemoProps> = ({
 
       {/* SCENE 3: 30s - 45s (Frames 900 - 1350) — ZERO-RISK OFFER & CTA */}
       <Sequence from={900} durationInFrames={450}>
+        <Sequence from={15}>
+          <Audio src={staticFile('audio/vo-scene3.mp3')} volume={1} />
+        </Sequence>
         <SceneOffer
           fps={fps}
           isWide={isWide}

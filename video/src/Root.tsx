@@ -4,11 +4,11 @@ import { CartPingDemo, CartPingDemoProps } from './CartPingDemo';
 
 export const RemotionRoot: React.FC = () => {
   const defaultProps: CartPingDemoProps = {
-    storeName: "Kemi's Luxe Store",
-    buyerName: 'Tunde',
-    productName: 'Classic Linen Set',
-    priceFormatted: '₦35,000',
-    platform: 'Paystack',
+    storeName: 'Lumina Skin Studio',
+    buyerName: 'Sarah',
+    productName: 'Hydra-Glow Serum Set',
+    priceFormatted: '$65.00',
+    platform: 'Shopify',
     isPersonalized: false,
     ctaUrl: 'cartping.primeedge.app',
   };
