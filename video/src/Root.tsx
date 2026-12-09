@@ -15,22 +15,22 @@ export const RemotionRoot: React.FC = () => {
 
   return (
     <>
-      {/* 45-second Vertical Demo (1080x1920 @ 30fps = 1350 frames) for WhatsApp / Reels / TikTok / X */}
+      {/* 34-second Vertical Demo (1080x1920 @ 30fps = 1020 frames) for WhatsApp / Reels / TikTok / X */}
       <Composition
         id="CartPingDemo"
         component={CartPingDemo}
-        durationInFrames={1350}
+        durationInFrames={1020}
         fps={30}
         width={1080}
         height={1920}
         defaultProps={defaultProps}
       />
 
-      {/* 45-second Widescreen Demo (1920x1080 @ 30fps) for Loom-style DMs / LinkedIn / Website */}
+      {/* 34-second Widescreen Demo (1920x1080 @ 30fps) for Loom-style DMs / LinkedIn / Website */}
       <Composition
         id="CartPingDemoWide"
         component={CartPingDemo}
-        durationInFrames={1350}
+        durationInFrames={1020}
         fps={30}
         width={1920}
         height={1080}

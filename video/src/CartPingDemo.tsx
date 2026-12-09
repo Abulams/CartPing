@@ -47,8 +47,8 @@ export const CartPingDemo: React.FC<CartPingDemoProps> = ({
   const { width, height, fps } = useVideoConfig();
   const isWide = width > height;
 
-  // Progress bar across 45s (1350 frames)
-  const progressPct = interpolate(frame, [0, 1350], [0, 100], {
+  // Progress bar across 34s (1020 frames)
+  const progressPct = interpolate(frame, [0, 1020], [0, 100], {
     extrapolateRight: 'clamp',
   });
 
@@ -126,9 +126,9 @@ export const CartPingDemo: React.FC<CartPingDemoProps> = ({
         </div>
       </div>
 
-      {/* SCENE 1: 0s - 10s (Frames 0 - 300) — THE PAIN HOOK */}
-      <Sequence from={0} durationInFrames={300}>
-        <Sequence from={6}>
+      {/* SCENE 1: 0s - 9.5s (Frames 0 - 285) — THE PAIN HOOK */}
+      <Sequence from={0} durationInFrames={285}>
+        <Sequence from={4}>
           <Audio src={staticFile('audio/vo-scene1.mp3')} volume={1} />
         </Sequence>
         <SceneHook
@@ -139,9 +139,9 @@ export const CartPingDemo: React.FC<CartPingDemoProps> = ({
         />
       </Sequence>
 
-      {/* SCENE 2: 10s - 30s (Frames 300 - 900) — LIVE WHATSAPP PROOF */}
-      <Sequence from={300} durationInFrames={600}>
-        <Sequence from={15}>
+      {/* SCENE 2: 9.5s - 23.33s (Frames 285 - 700) — LIVE WHATSAPP PROOF */}
+      <Sequence from={285} durationInFrames={415}>
+        <Sequence from={10}>
           <Audio src={staticFile('audio/vo-scene2.mp3')} volume={1} />
         </Sequence>
         <SceneProof
@@ -156,9 +156,9 @@ export const CartPingDemo: React.FC<CartPingDemoProps> = ({
         />
       </Sequence>
 
-      {/* SCENE 3: 30s - 45s (Frames 900 - 1350) — ZERO-RISK OFFER & CTA */}
-      <Sequence from={900} durationInFrames={450}>
-        <Sequence from={15}>
+      {/* SCENE 3: 23.33s - 34s (Frames 700 - 1020) — ZERO-RISK OFFER & CTA */}
+      <Sequence from={700} durationInFrames={320}>
+        <Sequence from={8}>
           <Audio src={staticFile('audio/vo-scene3.mp3')} volume={1} />
         </Sequence>
         <SceneOffer
@@ -197,9 +197,9 @@ const SceneHook: React.FC<{
   const frame = useCurrentFrame();
 
   const titleEnter = spring({ frame, fps, config: { damping: 14 } });
-  const emailBar = interpolate(frame, [45, 95], [0, 14], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const waBar = interpolate(frame, [90, 145], [0, 94], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const fadeOut = interpolate(frame, [270, 300], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const emailBar = interpolate(frame, [40, 85], [0, 2], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const waBar = interpolate(frame, [75, 130], [0, 94], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const fadeOut = interpolate(frame, [260, 285], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
     <AbsoluteFill
@@ -241,7 +241,7 @@ const SceneHook: React.FC<{
           >
             70% of Checkouts Fail.
             <br />
-            <span style={{ color: COLORS.brandLight }}>Nobody Reads Recovery Emails.</span>
+            <span style={{ color: COLORS.brandLight }}>98% of Emails Go Unopened.</span>
           </h1>
         </div>
 
@@ -263,7 +263,7 @@ const SceneHook: React.FC<{
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12, fontSize: 26, fontWeight: 700 }}>
               <span style={{ color: COLORS.muted }}>Traditional Email Recovery (Spam / Promotions)</span>
-              <span style={{ color: COLORS.rose, fontFamily: 'monospace' }}>{Math.round(emailBar)}% Open</span>
+              <span style={{ color: COLORS.rose, fontFamily: 'monospace' }}>98% Unopened ({Math.round(emailBar)}% Open)</span>
             </div>
             <div style={{ height: 28, borderRadius: 999, backgroundColor: '#1e293b', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${emailBar}%`, backgroundColor: COLORS.rose, borderRadius: 999 }} />
@@ -306,14 +306,14 @@ const SceneProof: React.FC<{
   platform: string;
   ctaUrl: string;
 }> = ({ fps, isWide, storeName, buyerName, productName, priceFormatted, platform, ctaUrl }) => {
-  const frame = useCurrentFrame(); // 0..600 local
+  const frame = useCurrentFrame(); // 0..415 local
 
-  const step1 = spring({ frame: frame - 10, fps, config: { damping: 14 } });
-  const step2 = spring({ frame: frame - 110, fps, config: { damping: 14 } });
-  const phoneEnter = spring({ frame: frame - 190, fps, config: { damping: 15 } });
-  const msgEnter = spring({ frame: frame - 245, fps, config: { damping: 14 } });
-  const recoveredEnter = spring({ frame: frame - 420, fps, config: { damping: 12 } });
-  const fadeOut = interpolate(frame, [570, 600], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const step1 = spring({ frame: frame - 8, fps, config: { damping: 14 } });
+  const step2 = spring({ frame: frame - 65, fps, config: { damping: 14 } });
+  const phoneEnter = spring({ frame: frame - 115, fps, config: { damping: 15 } });
+  const msgEnter = spring({ frame: frame - 155, fps, config: { damping: 14 } });
+  const recoveredEnter = spring({ frame: frame - 285, fps, config: { damping: 12 } });
+  const fadeOut = interpolate(frame, [390, 415], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
     <AbsoluteFill
@@ -513,7 +513,7 @@ const SceneProof: React.FC<{
             </div>
 
             {/* Customer Tap & Paid Confirmation */}
-            {frame > 400 && (
+            {frame > 275 && (
               <div
                 style={{
                   opacity: recoveredEnter,
@@ -610,7 +610,7 @@ const SceneOffer: React.FC<{
           {[
             '60-Second WhatsApp QR Link',
             'Zero Meta API Approvals',
-            'Shopify • Paystack • Stripe • Woo',
+            'Shopify • Stripe • WooCommerce',
           ].map((item) => (
             <div
               key={item}
