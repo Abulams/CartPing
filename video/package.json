@@ -5,6 +5,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render:demo": "remotion render src/index.ts CartPingDemo out/cartping-demo.mp4",
+    "render:marketing": "remotion render src/index.ts CartPingLeakCounter out/cartping-leak-counter.mp4 && remotion render src/index.ts CartPingSplitCompare out/cartping-split-compare.mp4 && remotion render src/index.ts CartPingSpeedrun out/cartping-speedrun.mp4 && remotion still src/index.ts CartPingLogoAvatar out/cartping-logo-1024.png",
     "render:outreach": "node render-outreach.mjs"
   },
   "dependencies": {

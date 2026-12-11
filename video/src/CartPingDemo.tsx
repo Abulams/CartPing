@@ -9,6 +9,7 @@ import {
   useVideoConfig,
   Sequence,
 } from 'remotion';
+import { CartPingBrandLockup } from './components/CartPingLogo';
 
 export interface CartPingDemoProps {
   storeName: string;
@@ -89,27 +90,7 @@ export const CartPingDemo: React.FC<CartPingDemoProps> = ({
           zIndex: 20,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              background: 'linear-gradient(135deg, #34d399, #059669)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 900,
-              fontSize: 22,
-              color: '#020617',
-            }}
-          >
-            C
-          </div>
-          <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: -0.5 }}>
-            Cart<span style={{ color: COLORS.brandLight }}>Ping</span>
-          </span>
-        </div>
+        <CartPingBrandLockup size={46} fontSize={28} />
 
         <div
           style={{

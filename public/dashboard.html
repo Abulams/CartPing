@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CartPing — Merchant Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,9 +29,15 @@
   <header class="bg-slate-950 text-white border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
       <a href="/" class="flex items-center gap-2 group">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center">
-          <i data-lucide="message-square-dashed" class="w-4 h-4 text-slate-950 stroke-[2.5]"></i>
-        </div>
+        <svg class="w-8 h-8 group-hover:scale-105 transition-transform" viewBox="0 0 64 64" fill="none">
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="#10b981" />
+          <path d="M16 48.5L13.5 53.5L19.5 50.5" fill="#020617" />
+          <path d="M13 20H19.5L24.2 38.5C24.7 40.3 26.3 41.5 28.2 41.5H44.5C46.3 41.5 47.9 40.3 48.4 38.6L51.5 27H22" stroke="#020617" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="27.5" cy="48.5" r="3.4" fill="#020617" />
+          <circle cx="44.5" cy="48.5" r="3.4" fill="#020617" />
+          <path d="M40.5 13.5C45.8 13.5 50.5 18.2 50.5 23.5" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round" />
+          <circle cx="43.5" cy="20.5" r="4.2" fill="#ffffff" stroke="#020617" stroke-width="2" />
+        </svg>
         <span class="font-extrabold text-lg">Cart<span class="text-brand-400">Ping</span></span>
       </a>
       <div class="flex items-center gap-3">

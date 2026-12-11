@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CartPing — Automated WhatsApp Cart Recovery in 60 Seconds</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <meta name="description" content="Stop losing 70% of your checkouts to dead emails. Connect your store via webhook, scan a QR code with WhatsApp, and recover abandoned carts automatically. $0 until you recover $100." />
   
   <!-- Tailwind CSS -->
@@ -108,9 +109,22 @@
   <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <a href="#" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
-          <i data-lucide="message-square-dashed" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
-        </div>
+        <svg class="w-9 h-9 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="nav-cp-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#34d399" />
+              <stop offset="55%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#nav-cp-bg)" />
+          <path d="M16 48.5L13.5 53.5L19.5 50.5" fill="#020617" />
+          <path d="M13 20H19.5L24.2 38.5C24.7 40.3 26.3 41.5 28.2 41.5H44.5C46.3 41.5 47.9 40.3 48.4 38.6L51.5 27H22" stroke="#020617" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="27.5" cy="48.5" r="3.4" fill="#020617" />
+          <circle cx="44.5" cy="48.5" r="3.4" fill="#020617" />
+          <path d="M40.5 13.5C45.8 13.5 50.5 18.2 50.5 23.5" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round" />
+          <circle cx="43.5" cy="20.5" r="4.2" fill="#ffffff" stroke="#020617" stroke-width="2" />
+        </svg>
         <span class="text-white font-extrabold text-xl tracking-tight">Cart<span class="text-brand-400">Ping</span></span>
       </a>
 
@@ -768,9 +782,15 @@
   <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center">
-          <i data-lucide="message-square-dashed" class="w-4 h-4 text-slate-950 stroke-[2.5]"></i>
-        </div>
+        <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="#10b981" />
+          <path d="M16 48.5L13.5 53.5L19.5 50.5" fill="#020617" />
+          <path d="M13 20H19.5L24.2 38.5C24.7 40.3 26.3 41.5 28.2 41.5H44.5C46.3 41.5 47.9 40.3 48.4 38.6L51.5 27H22" stroke="#020617" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="27.5" cy="48.5" r="3.4" fill="#020617" />
+          <circle cx="44.5" cy="48.5" r="3.4" fill="#020617" />
+          <path d="M40.5 13.5C45.8 13.5 50.5 18.2 50.5 23.5" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round" />
+          <circle cx="43.5" cy="20.5" r="4.2" fill="#ffffff" stroke="#020617" stroke-width="2" />
+        </svg>
         <span class="text-white font-bold text-lg">Cart<span class="text-brand-400">Ping</span></span>
       </div>
       <p class="text-xs text-slate-500 text-center sm:text-left">
