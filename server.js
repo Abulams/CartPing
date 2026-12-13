@@ -159,7 +159,8 @@ app.post('/webhook/:platform/:token', (req, res) => {
     return res.status(400).json({ error: 'Missing customer phone or name' });
   }
 
-  const normalizedPhone = normalizePhone(parsed.phone);
+  const settings = getSettings();
+  const normalizedPhone = normalizePhone(parsed.phone, settings.defaultCountryCode);
 
   // Store in queue
   const cart = addCart({
@@ -278,8 +279,8 @@ app.get('/api/settings', (req, res) => {
 });
 
 app.post('/api/settings', (req, res) => {
-  const { storeName, delayMinutes, messageTemplate } = req.body;
-  updateSettings({ storeName, delayMinutes, messageTemplate });
+  const { storeName, delayMinutes, defaultCountryCode, messageTemplate } = req.body;
+  updateSettings({ storeName, delayMinutes, defaultCountryCode, messageTemplate });
   res.json({ updated: true, settings: getSettings() });
 });
 
@@ -297,7 +298,7 @@ app.post('/api/test-ping', async (req, res) => {
   const testMessage = `Hey! 👋 This is a test from *${settings.storeName || 'CartPing'}*.\n\nIf you're seeing this, your WhatsApp recovery automation is working perfectly! ✅\n\n_Automated via https://cartping.primeedge.app_`;
 
   try {
-    await sendRecoveryMessage(normalizePhone(phone), testMessage);
+    await sendRecoveryMessage(normalizePhone(phone, settings.defaultCountryCode), testMessage);
     res.json({ sent: true, to: phone });
   } catch (err) {
     logger.error({ err }, 'Test ping failed');
@@ -391,19 +392,46 @@ function parseWooCommerce(body) {
   };
 }
 
-// ─── Phone Normalization ───
-function normalizePhone(phone) {
+// ─── Currency & Phone Normalization ───
+const CURRENCY_SYMBOLS = {
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+  NGN: '₦',
+  INR: '₹',
+  SGD: 'S$',
+  AUD: 'A$',
+  CAD: 'C$',
+  AED: 'AED ',
+  SAR: 'SAR ',
+  MYR: 'RM ',
+  IDR: 'Rp ',
+  CHF: 'CHF ',
+  JPY: '¥',
+};
+
+function formatCurrencySymbol(currency) {
+  const code = (currency || 'USD').toString().trim().toUpperCase();
+  return CURRENCY_SYMBOLS[code] || `${code} `;
+}
+
+function normalizePhone(phone, defaultCountryCode = '+49') {
   if (!phone) return '';
-  // Strip all non-digits except leading +
   let cleaned = phone.replace(/[^\d+]/g, '');
+  if (cleaned.startsWith('00')) {
+    cleaned = '+' + cleaned.slice(2);
+  }
   if (!cleaned.startsWith('+')) {
-    // If starts with 0 and is 11 digits, assume Nigerian
-    if (cleaned.startsWith('0') && cleaned.length === 11) {
-      cleaned = '+234' + cleaned.slice(1);
-    } else if (!cleaned.startsWith('234') && cleaned.length === 10) {
-      cleaned = '+234' + cleaned;
-    } else {
+    const cc = (defaultCountryCode || '+49').startsWith('+')
+      ? defaultCountryCode
+      : '+' + defaultCountryCode;
+    const ccDigits = cc.replace(/\D/g, '');
+    if (cleaned.startsWith('0')) {
+      cleaned = cc + cleaned.slice(1);
+    } else if (cleaned.startsWith(ccDigits) && cleaned.length >= ccDigits.length + 7) {
       cleaned = '+' + cleaned;
+    } else {
+      cleaned = cc + cleaned;
     }
   }
   return cleaned;
@@ -484,7 +512,7 @@ function buildRecoveryMessage(cart, settings) {
     .replace(/\{\{name\}\}/g, cart.customerName)
     .replace(/\{\{item\}\}/g, cart.item)
     .replace(/\{\{amount\}\}/g, Number(cart.amount).toLocaleString())
-    .replace(/\{\{currency\}\}/g, cart.currency === 'NGN' ? '₦' : '$')
+    .replace(/\{\{currency\}\}/g, formatCurrencySymbol(cart.currency))
     .replace(/\{\{store\}\}/g, storeName)
     .replace(/\{\{link\}\}/g, checkoutLink);
 }

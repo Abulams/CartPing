@@ -6,6 +6,7 @@
     "studio": "remotion studio src/index.ts",
     "render:demo": "remotion render src/index.ts CartPingDemo out/cartping-demo.mp4",
     "render:marketing": "remotion render src/index.ts CartPingLeakCounter out/cartping-leak-counter.mp4 && remotion render src/index.ts CartPingSplitCompare out/cartping-split-compare.mp4 && remotion render src/index.ts CartPingSpeedrun out/cartping-speedrun.mp4 && remotion still src/index.ts CartPingLogoAvatar out/cartping-logo-1024.png",
+    "render:hooks": "remotion render src/index.ts CartPingPastor out/cartping-pastor.mp4 && remotion render src/index.ts CartPingBeforeAfter out/cartping-before-after.mp4 && remotion render src/index.ts CartPingReceiptDrop out/cartping-receipt-drop.mp4",
     "render:outreach": "node render-outreach.mjs"
   },
   "dependencies": {

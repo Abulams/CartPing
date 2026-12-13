@@ -80,6 +80,7 @@ function initDB() {
   const defaults = {
     storeName: 'My Store',
     delayMinutes: '30',
+    defaultCountryCode: '+49',
     messageTemplate: `Hey {{name}}! 👋 Noticed your order for *{{item}} ({{currency}}{{amount}})* at *{{store}}* didn't go through.\n\nWe've held your item — tap here to finish in 10 seconds:\n{{link}}\n\nOr just reply here if you need help with payment or delivery!\n\n_Reply STOP to opt out • Automated via https://cartping.primeedge.app_`,
   };
 
